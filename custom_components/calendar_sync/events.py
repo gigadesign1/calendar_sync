@@ -61,6 +61,54 @@ def _keep_links(event: Any) -> None:
             event[key] = link
 
 
+# What an item says to a person. Servers rewrite the rest, such as time zone tables and
+# time stamps, and may do so differently each time they are asked for the same item.
+CONTENT = (
+    "UID", "SUMMARY", "DESCRIPTION", "LOCATION", "URL", "STATUS", "DTSTART", "DTEND",
+    "DURATION", "RRULE", "RDATE", "EXDATE", "RECURRENCE-ID",
+)  # fmt: skip
+
+
+def differences(old: str, new: str) -> set[str]:
+    """The names of the fields that really changed between two versions of an item."""
+    first, second = parse(old), parse(new)
+    if first is None or second is None:
+        return set() if first is second and old == new else {"VEVENT"}
+
+    def by_id(cal: ICal) -> dict[str, Any]:
+        return {
+            _rid(e.decoded("RECURRENCE-ID")) if "RECURRENCE-ID" in e else "": e
+            for e in cal.walk("VEVENT")
+        }
+
+    ours, theirs = by_id(first), by_id(second)
+    if ours.keys() != theirs.keys():
+        return {"RECURRENCE-ID"}
+    return {
+        key
+        for moment, event in ours.items()
+        for key in CONTENT
+        if _plain(event, key) != _plain(theirs[moment], key)
+    }
+
+
+def _plain(event: Any, key: str) -> Any:
+    """A field's value without the way it is written."""
+    value = event.get(key)
+    if value is None:
+        return None
+    if key in ("DTSTART", "DTEND", "RECURRENCE-ID"):
+        moment = event.decoded(key)
+        # Zoned times are equal when they are the same moment.
+        return moment.astimezone(UTC) if getattr(moment, "tzinfo", None) else moment
+    if key in ("EXDATE", "RDATE"):
+        lists = value if isinstance(value, list) else [value]
+        return sorted(line for item in lists for line in item.to_ical().decode().split(","))
+    if key in ("RRULE", "DURATION"):
+        return value.to_ical()
+    return str(value).replace("\r\n", "\n").strip() or None
+
+
 def _text(event: Any, key: str) -> str | None:
     value = event.get(key)
     return str(value) if value not in (None, "") else None

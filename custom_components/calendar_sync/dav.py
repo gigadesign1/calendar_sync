@@ -10,7 +10,9 @@ from xml.etree import ElementTree as ET
 
 import caldav
 from caldav.elements import ical
-from caldav.lib.error import AuthorizationError, DAVError
+from caldav.lib.error import AuthorizationError, DAVError, NotFoundError
+
+from .events import differences
 
 _STATE_QUERY = """<?xml version="1.0" encoding="utf-8"?>
 <d:propfind xmlns:d="DAV:" xmlns:cs="http://calendarserver.org/ns/">
@@ -71,15 +73,21 @@ class DavServer:
     """The calendars of one account."""
 
     def __init__(self, url: str, username: str, password: str, verify_ssl: bool = True) -> None:
-        self._client = caldav.DAVClient(
-            url=url, username=username, password=password, ssl_verify_cert=verify_ssl, timeout=30
-        )
+        self._login = {
+            "url": url,
+            "username": username,
+            "password": password,
+            "ssl_verify_cert": verify_ssl,
+        }
+        self._client: caldav.DAVClient | None = None
         self._calendars: dict[str, caldav.Calendar] = {}
         self._home: str | None = None
 
     @_guard
     def connect(self) -> list[CalendarInfo]:
         """Find the calendars that hold events."""
+        # Made here and not in __init__, because the library then loads more of itself.
+        self._client = caldav.DAVClient(**self._login, timeout=30)
         principal = self._client.principal()
         self._home = str(principal.calendar_home_set.url)
         self._calendars = {}
@@ -122,8 +130,8 @@ class DavServer:
     def _load(self, calendar_id: str, item: RawItem) -> caldav.Event:
         """Fetch an item again; refuse if it is no longer what we saw."""
         event = self._calendars[calendar_id].event_by_url(item.url)
-        if _normal(event.data) != _normal(item.data):
-            raise DavConflict("The item changed in the meantime")
+        if fields := differences(item.data, event.data):
+            raise DavConflict(f"The item changed in the meantime ({', '.join(sorted(fields))})")
         return event
 
     @_guard
@@ -144,10 +152,9 @@ class DavServer:
     @_guard
     def delete(self, calendar_id: str, item: RawItem) -> None:
         """Delete an item."""
-        self._load(calendar_id, item).delete()
+        try:
+            event = self._load(calendar_id, item)
+        except NotFoundError:
+            return  # already gone
+        event.delete()
 
-
-def _normal(data: str) -> list[str]:
-    """Lines of an item without folding, so that the same item compares as equal."""
-    text = data.replace("\r\n", "\n").replace("\n ", "").replace("\n\t", "")
-    return sorted(line for line in text.split("\n") if line and not line.startswith("DTSTAMP"))
