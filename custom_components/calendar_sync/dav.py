@@ -9,6 +9,7 @@ from urllib.parse import unquote, urlsplit
 from xml.etree import ElementTree as ET
 
 import caldav
+from caldav.elements import ical
 from caldav.lib.error import AuthorizationError, DAVError
 
 _STATE_QUERY = """<?xml version="1.0" encoding="utf-8"?>
@@ -88,7 +89,7 @@ class DavServer:
                 continue
             if not (name := cal.get_display_name()):
                 continue
-            color = cal.get_property(caldav.elements.ical.CalendarColor())
+            color = cal.get_property(ical.CalendarColor())
             if color and color.startswith("#") and len(color) == 9:
                 color = color[:7]  # Apple adds an alpha channel
             info = CalendarInfo(str(cal.id), str(name), color)
