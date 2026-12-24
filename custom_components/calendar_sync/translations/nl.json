@@ -1,0 +1,45 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Agenda-account",
+        "description": "Gebruik voor iCloud het e-mailadres van je Apple Account en een app-specifiek wachtwoord, dat je maakt op account.apple.com.",
+        "data": {
+          "url": "CalDAV-adres",
+          "username": "Gebruikersnaam",
+          "password": "Wachtwoord",
+          "verify_ssl": "Certificaat controleren"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Opnieuw inloggen",
+        "description": "De agendaserver weigerde het wachtwoord van {username}. Vul een nieuw (app-specifiek) wachtwoord in.",
+        "data": {
+          "password": "Wachtwoord"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "De gebruikersnaam of het wachtwoord is geweigerd.",
+      "cannot_connect": "De agendaserver is niet bereikbaar.",
+      "no_calendars": "Er zijn geen agenda's met afspraken gevonden."
+    },
+    "abort": {
+      "single_instance_allowed": "Calendar Sync is al ingesteld.",
+      "reauth_successful": "Opnieuw ingelogd."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Calendar Sync",
+        "data": {
+          "interval_minutes": "Tijd tussen controles"
+        },
+        "data_description": {
+          "interval_minutes": "Elke controle is één klein verzoek. Alleen een agenda die is gewijzigd, wordt opnieuw gelezen."
+        }
+      }
+    }
+  }
+}

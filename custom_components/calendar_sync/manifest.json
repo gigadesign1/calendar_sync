@@ -1,0 +1,14 @@
+{
+  "domain": "calendar_sync",
+  "name": "Calendar Sync",
+  "codeowners": ["@gigadesign1"],
+  "config_flow": true,
+  "documentation": "https://github.com/gigadesign1/calendar_sync",
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "issue_tracker": "https://github.com/gigadesign1/calendar_sync/issues",
+  "loggers": ["caldav"],
+  "requirements": ["caldav>=3.0,<4", "icalendar>=6.0", "recurring-ical-events>=3.0"],
+  "single_config_entry": true,
+  "version": "0.1.0"
+}

@@ -1,0 +1,45 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Calendar account",
+        "description": "For iCloud, use your Apple Account email and an app-specific password made at account.apple.com.",
+        "data": {
+          "url": "CalDAV address",
+          "username": "Username",
+          "password": "Password",
+          "verify_ssl": "Check the certificate"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "The calendar server refused the password of {username}. Enter a new (app-specific) password.",
+        "data": {
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "The username or password was refused.",
+      "cannot_connect": "The calendar server could not be reached.",
+      "no_calendars": "No calendars with events were found."
+    },
+    "abort": {
+      "single_instance_allowed": "Calendar Sync is already set up.",
+      "reauth_successful": "Signed in again."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Calendar Sync",
+        "data": {
+          "interval_minutes": "Time between checks"
+        },
+        "data_description": {
+          "interval_minutes": "Each check is one small request. Only a calendar that changed is read again."
+        }
+      }
+    }
+  }
+}
